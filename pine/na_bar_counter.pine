@@ -1,0 +1,10 @@
+//@version=6
+indicator("Plot that shows", overlay = true)
+len = input.int(50, "Length", minval = 1)
+ma = ta.sma(close, len)
+var int naBars = 0
+if na(ma)
+    naBars += 1
+plot(ma, "SMA", color = color.orange, linewidth = 2)
+if barstate.islast
+    label.new(bar_index, high, "na bars: " + str.tostring(naBars))
