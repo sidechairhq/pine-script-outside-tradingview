@@ -10,6 +10,8 @@ Each Pine file answers one question people ask when a script runs but shows noth
 | [`pine/na_bar_counter.pine`](pine/na_bar_counter.pine) | A plot is blank or starts late. How many bars are `na`? Prints `na bars: N` on the last bar. |
 | [`python/wilder_rsi.py`](python/wilder_rsi.py) | `ta.rsi` in plain Python (standard library only), with Pine's seeding and its `na` bars. |
 
+The three Pine files are also in [`snippets/`](snippets/), the same ones as the public gists.
+
 ## Run the Pine files
 
 - **TradingView:** open the Pine Editor tab at the bottom of a chart, paste a file over the editor contents, press Add to chart.

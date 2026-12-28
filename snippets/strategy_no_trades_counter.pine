@@ -1,0 +1,16 @@
+//@version=6
+strategy("Why no trades", overlay = true, initial_capital = 10000)
+fast = ta.sma(close, 20)
+slow = ta.sma(close, 50)
+goLong = ta.crossover(fast, slow)
+goFlat = ta.crossunder(fast, slow)
+var int signals = 0
+if goLong
+    signals += 1
+    strategy.entry("Long", strategy.long)
+if goFlat
+    strategy.close("Long")
+if barstate.islast
+    label.new(bar_index, high, "signals " + str.tostring(signals) + ", trades " + str.tostring(strategy.closedtrades + strategy.opentrades))
+plot(fast, "Fast", color = color.teal)
+plot(slow, "Slow", color = color.orange)

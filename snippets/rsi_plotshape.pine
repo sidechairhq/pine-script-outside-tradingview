@@ -1,0 +1,8 @@
+//@version=6
+indicator("RSI 14", overlay = false)
+len = input.int(14, "Length", minval = 2)
+rsi = ta.rsi(close, len)
+plot(rsi, "RSI", color = color.teal)
+hline(70, "Overbought")
+hline(30, "Oversold")
+plotshape(ta.crossover(rsi, 30), "Buy", style = shape.triangleup, location = location.bottom)
