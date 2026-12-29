@@ -1,0 +1,12 @@
+//@version=5
+strategy("SMA cross example", overlay = true, initial_capital = 10000)
+fastLen = input.int(20, "Fast length", minval = 1)
+slowLen = input.int(50, "Slow length", minval = 1)
+fast = ta.sma(close, fastLen)
+slow = ta.sma(close, slowLen)
+if ta.crossover(fast, slow)
+    strategy.entry("Long", strategy.long)
+if ta.crossunder(fast, slow)
+    strategy.close("Long")
+plot(fast, "Fast", color = color.teal)
+plot(slow, "Slow", color = color.orange)

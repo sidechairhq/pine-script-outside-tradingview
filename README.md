@@ -1,7 +1,78 @@
-# pine-script-outside-tradingview
+# Run Pine Script outside TradingView
 
-Three small Pine Script v6 files, and a Python port of `ta.rsi` that is checked against a Pine engine's output.
-Each Pine file answers one question people ask when a script runs but shows nothing useful.
+Yes, you can. Paste the script into a browser editor that runs Pine, such as [Sidechair's Pine Editor](https://sidechair.trading/pine?ref=gh-ootv), or run it in your own code with an open-source library: PineTS (JavaScript) or PyneCore (Python).
+
+Which one fits depends on what you need: a chart in a browser tab, a library inside your app, or a port to Python.
+
+## Your options
+
+| Option | Runs in | Reads a `.pine` file as written | Licence | Good for | Watch out for |
+|---|---|---|---|---|---|
+| TradingView | TradingView's site and apps | Yes, it is where Pine is defined | Hosted product | Community scripts to copy from; alerts | Scripts run only there |
+| [Sidechair's browser runner](https://sidechair.trading/pine?ref=gh-ootv) | A browser tab | Most v5 and v6 indicators; v3 and v4 run too | Hosted, free to write and run, not open source | Nothing to install, no account to run, a Strategy Tester | A built-in it doesn't run returns `na` with a warning; not a library you can embed |
+| [PyneCore](https://github.com/PyneSys/pynecore) | Python 3.11+ | No. It runs Pine-style code written in Python; a separate PyneSys converter service turns `.pine` into Python | Apache-2.0 | Your own data, plus NumPy and pandas next to the logic | A conversion step with a daily limit on the converter |
+| [PineTS](https://github.com/LuxAlgo/PineTS) | Node.js and browsers | Yes, per its README; native v6 is marked experimental | AGPL-3.0, or a commercial licence | Running indicators inside a JavaScript app | You bring the market data; read the licence before you ship |
+| Manual port to Python, for example [backtrader](https://github.com/mementum/backtrader) | Python | No, you rewrite the logic | backtrader is GPL-3.0 | Full control | You re-check every number yourself; backtrader's last push was August 2024 |
+
+The facts for PyneCore and PineTS come from their own READMEs. Sidechair's are from its own pages, and we make it, so weigh that. None of these has been run against the others here, so no speed or accuracy ranking is claimed.
+
+## Run a Pine script in the browser
+
+1. Copy the whole script from TradingView's editor, or from wherever you found it. Keep the `//@version` line.
+2. Open the [Pine Editor](https://sidechair.trading/pine?ref=gh-ootv) and paste the script over the starter code.
+3. Press Ctrl+Enter, or Cmd+Enter on a Mac.
+4. Read the Problems list under the editor. A clean script draws on the chart.
+5. If the script is a `strategy()`, the Strategy Tester shows net profit, max drawdown, Sharpe ratio and every trade.
+6. Compare with the original chart on the same symbol, timeframe and session. Check the last few values, not the first: averages need bars to settle.
+
+The full guide: [Run Pine Script outside TradingView](https://sidechair.trading/pine/docs/guide/run-pine-script-outside-tradingview?ref=gh-ootv). Running it on your own machine instead: [Run Pine Script locally](https://sidechair.trading/pine/docs/guide/run-pine-script-locally?ref=gh-ootv).
+
+## A strategy to try
+
+[`pine/sma_cross_v5.pine`](pine/sma_cross_v5.pine) is a Pine v5 strategy: go long when a 20-bar average crosses above a 50-bar average, close when it crosses back below.
+
+```pine
+//@version=5
+strategy("SMA cross example", overlay = true, initial_capital = 10000)
+fastLen = input.int(20, "Fast length", minval = 1)
+slowLen = input.int(50, "Slow length", minval = 1)
+fast = ta.sma(close, fastLen)
+slow = ta.sma(close, slowLen)
+if ta.crossover(fast, slow)
+    strategy.entry("Long", strategy.long)
+if ta.crossunder(fast, slow)
+    strategy.close("Long")
+plot(fast, "Fast", color = color.teal)
+plot(slow, "Slow", color = color.orange)
+```
+
+It passes TradingView's public Pine compiler check with no errors (the check does not run it on a chart). It is an example of syntax, not a trading idea.
+
+## FAQ
+
+### Can I run Pine Script without TradingView?
+
+Yes. A browser editor that runs Pine, a JavaScript library (PineTS) or a Python framework (PyneCore) each do it. See the table above for what each one reads and costs.
+
+### Do I need a TradingView account?
+
+Not for Sidechair's editor. Its pages say writing, compiling and running need no account, and an account only saves your scripts. PineTS and PyneCore need no TradingView account either.
+
+### Will the numbers match TradingView?
+
+Not guaranteed. Different bars, a different session or a different start date move a moving average slightly and a signal by a bar. Use the same symbol, timeframe and session as the original chart, and compare before you rely on a result.
+
+### Can I run a `.pine` file in Python?
+
+Not directly. PyneCore runs Python code written in its Pine-style API. Its README says the PyneSys converter service turns Pine into that Python, by web, API key or Discord, within a daily limit. Or port the logic by hand: [`python/wilder_rsi.py`](python/wilder_rsi.py) in this repo is `ta.rsi` in standard-library Python, checked against an engine's output.
+
+### Is PineTS free to use?
+
+It is dual licensed: AGPL-3.0, or a commercial licence. Its README says the AGPL terms apply if you distribute your application, so read them before you build a product on it.
+
+## More in this repo
+
+Three small Pine Script v6 files, and a Python port of `ta.rsi` checked against a Pine engine's output. Each Pine file answers one question people ask when a script runs but shows nothing useful.
 
 | File | Question it answers |
 |---|---|
@@ -10,20 +81,11 @@ Each Pine file answers one question people ask when a script runs but shows noth
 | [`pine/na_bar_counter.pine`](pine/na_bar_counter.pine) | A plot is blank or starts late. How many bars are `na`? Prints `na bars: N` on the last bar. |
 | [`python/wilder_rsi.py`](python/wilder_rsi.py) | `ta.rsi` in plain Python (standard library only), with Pine's seeding and its `na` bars. |
 
-The three Pine files are also in [`snippets/`](snippets/), the same ones as the public gists.
+The three v6 files are also in [`snippets/`](snippets/), the same ones as the public gists. They use only `ta.rsi`, `ta.sma`, `ta.crossover`, `plotshape`, `strategy.entry` and `label.new`, so any engine that runs those will do.
 
-## Run the Pine files
+### What each file printed
 
-- **TradingView:** open the Pine Editor tab at the bottom of a chart, paste a file over the editor contents, press Add to chart.
-- **A browser editor with no account:** https://sidechair.trading/pine?ref=gh-pine-outside
-- **Libraries that run Pine on your machine:** [PineTS](https://github.com/LuxAlgo/PineTS) (JavaScript, AGPL-3.0; its README calls native v6 support experimental) and [PyneCore](https://github.com/PyneSys/pynecore) (Python, Apache-2.0; it runs scripts written in Python, and converting a `.pine` file is a separate service). These files were not run through either.
-
-Any engine will do. The files use only `ta.rsi`, `ta.sma`, `ta.crossover`, `plotshape`, `strategy.entry` and `label.new`.
-
-## What each file printed
-
-`data/synthetic_bars.csv` is a made-up random walk of 400 daily bars, not market data. The three Pine files were run on those bars
-in Sidechair's Pine engine (the figures are also in `data/engine_summary.json`). TradingView was not run.
+`data/synthetic_bars.csv` is a made-up random walk of 400 daily bars, not market data. The three v6 files were run on those bars in Sidechair's Pine engine (the figures are also in `data/engine_summary.json`). TradingView was not run.
 
 | Script | Result on the 400 synthetic bars |
 |---|---|
@@ -31,7 +93,7 @@ in Sidechair's Pine engine (the figures are also in `data/engine_summary.json`).
 | `strategy_no_trades_counter.pine` | label `signals 2, trades 2` |
 | `na_bar_counter.pine` | label `na bars: 49` (a 50-bar SMA has 49 `na` bars) |
 
-## The Python port
+### The Python port
 
 ```
 python -m unittest discover -s python -v
@@ -60,5 +122,13 @@ That run needs price data this repo doesn't ship, so the tests use the synthetic
 - The reference numbers come from one Pine engine, not from TradingView. Compare against your own chart before you rely on a port.
 - When the average loss is zero the port returns 100. No test covers that case, and it wasn't compared with an engine.
 - Tested on Python 3.9. No other packages.
+- Nothing here is trading advice. Backtests are hypothetical.
 
-MIT licence.
+## Related
+
+- [Awesome Pine Script](https://github.com/sidechairhq/awesome-pine-script): curated links for writing, testing and running Pine, including more projects that run it outside TradingView.
+- [Pine Script to Python](https://sidechair.trading/pine/docs/guide/pine-script-to-python?ref=gh-ootv) and [Porting from TradingView](https://sidechair.trading/pine/docs/guide/porting-from-tradingview?ref=gh-ootv): guides on Sidechair.
+
+MIT licence. Maintained by [Sidechair](https://sidechair.trading/?ref=gh-ootv). Pine Script is a trademark of TradingView, Inc. Sidechair is not affiliated with TradingView.
+
+Last updated 2026-12-28.
