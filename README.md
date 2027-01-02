@@ -1,28 +1,55 @@
 # Run Pine Script outside TradingView
-Yes, you can: paste the script into [Sidechair's free Pine Editor](https://sidechair.trading/pine?ref=gh-pine-script-outside-tradingview) and press Ctrl+Enter. It runs in your browser on a live chart, with backtests. No TradingView account, no sign-up, nothing to install.
+Yes: Sidechair is a free TradingView alternative for backtesting Pine Script strategies.
+It runs v3 to v6 strategies in your browser, with no account, on up to 10 years of daily bars.
+[Backtest your strategy free](https://sidechair.trading/free-pine-script-backtester).
 
-Want it inside your own code instead? Two open-source libraries run Pine too: PineTS (JavaScript) and PyneCore (Python). The table below compares them.
+How far back backtests go, by chart. Checked January 1, 2027.
 
-Checked 2026-12-29. Sidechair's guide says 619 of 650 Pine v6 functions and variables run, and a built-in it can't run returns `na` with a warning. All 7 `.pine` files in this repo pass TradingView's public compile check with 0 errors; that check does not run them on a chart.
+| Bars | Stocks | Futures | Crypto |
+|---|---|---|---|
+| Daily | Up to 10 years | Up to 10 years | About 5.5 years |
+| Hourly | 5 years | 3 years | A year |
+| 15 minutes | A year | 2 years | About 90 days |
+| 5 minutes | A year | About 8 months | About 30 days |
+| 1 minute | About a week | About 40 days | About 3 days |
+
+What it doesn't do:
+
+- No CSV or XLSX export.
+- No custom date range in the tester.
+- Version 2 scripts won't compile.
+
+Want it inside your own code instead? Other ways to run Pine outside TradingView:
+From each project's own README, read January 1, 2027.
+
+| Project | What it is | Language |
+|---|---|---|
+| [PineTS](https://github.com/LuxAlgo/PineTS#readme) | A runtime that runs Pine Script v5 and v6 source in Node.js and browsers; native v6 is marked experimental | TypeScript |
+| [OpenPineScript](https://github.com/be-thomas/OpenPineScript#readme) | A Pine Script engine that runs and backtests `.pine` files on your own candles | JavaScript, with a Python wrapper |
+| [PyneCore](https://github.com/PyneSys/pynecore#readme) | A framework for Pine-style indicators and strategies; Pine code is converted to Python first | Python |
+
+To try it, paste the script into [Sidechair's free Pine Editor](https://sidechair.trading/pine) and press Ctrl+Enter. It runs on a live chart. No TradingView account, nothing to install.
+
+Sidechair's guide says 620 of 650 Pine v6 functions and variables run (read January 1, 2027), and a built-in it can't run returns `na` with a warning. On December 29, 2026, all 7 `.pine` files in this repo passed TradingView's public compile check with 0 errors; that check does not run them on a chart.
 
 ## Quick start
 
-1. [Open the example strategy](https://sidechair.trading/pine?insert=Ly9AdmVyc2lvbj01CnN0cmF0ZWd5KCJTTUEgY3Jvc3MgZXhhbXBsZSIsIG92ZXJsYXkgPSB0cnVlLCBpbml0aWFsX2NhcGl0YWwgPSAxMDAwMCkKZmFzdExlbiA9IGlucHV0LmludCgyMCwgIkZhc3QgbGVuZ3RoIiwgbWludmFsID0gMSkKc2xvd0xlbiA9IGlucHV0LmludCg1MCwgIlNsb3cgbGVuZ3RoIiwgbWludmFsID0gMSkKZmFzdCA9IHRhLnNtYShjbG9zZSwgZmFzdExlbikKc2xvdyA9IHRhLnNtYShjbG9zZSwgc2xvd0xlbikKaWYgdGEuY3Jvc3NvdmVyKGZhc3QsIHNsb3cpCiAgICBzdHJhdGVneS5lbnRyeSgiTG9uZyIsIHN0cmF0ZWd5LmxvbmcpCmlmIHRhLmNyb3NzdW5kZXIoZmFzdCwgc2xvdykKICAgIHN0cmF0ZWd5LmNsb3NlKCJMb25nIikKcGxvdChmYXN0LCAiRmFzdCIsIGNvbG9yID0gY29sb3IudGVhbCkKcGxvdChzbG93LCAiU2xvdyIsIGNvbG9yID0gY29sb3Iub3JhbmdlKQo&symbol=SPY&tf=1D&ref=gh-pine-script-outside-tradingview) in the editor. It loads on SPY daily. Or open an [empty editor](https://sidechair.trading/pine?ref=gh-pine-script-outside-tradingview) and paste your own script over the starter code. Keep the `//@version` line.
+1. [Open the example strategy](https://sidechair.trading/pine?insert=Ly9AdmVyc2lvbj01CnN0cmF0ZWd5KCJTTUEgY3Jvc3MgZXhhbXBsZSIsIG92ZXJsYXkgPSB0cnVlLCBpbml0aWFsX2NhcGl0YWwgPSAxMDAwMCkKZmFzdExlbiA9IGlucHV0LmludCgyMCwgIkZhc3QgbGVuZ3RoIiwgbWludmFsID0gMSkKc2xvd0xlbiA9IGlucHV0LmludCg1MCwgIlNsb3cgbGVuZ3RoIiwgbWludmFsID0gMSkKZmFzdCA9IHRhLnNtYShjbG9zZSwgZmFzdExlbikKc2xvdyA9IHRhLnNtYShjbG9zZSwgc2xvd0xlbikKaWYgdGEuY3Jvc3NvdmVyKGZhc3QsIHNsb3cpCiAgICBzdHJhdGVneS5lbnRyeSgiTG9uZyIsIHN0cmF0ZWd5LmxvbmcpCmlmIHRhLmNyb3NzdW5kZXIoZmFzdCwgc2xvdykKICAgIHN0cmF0ZWd5LmNsb3NlKCJMb25nIikKcGxvdChmYXN0LCAiRmFzdCIsIGNvbG9yID0gY29sb3IudGVhbCkKcGxvdChzbG93LCAiU2xvdyIsIGNvbG9yID0gY29sb3Iub3JhbmdlKQo&symbol=SPY&tf=1D) in the editor. It loads on SPY daily. Or open an [empty editor](https://sidechair.trading/pine) and paste your own script over the starter code. Keep the `//@version` line.
 2. Press Ctrl+Enter, or Cmd+Enter on a Mac.
 3. Read the Problems list under the editor. A clean script draws on the chart.
 4. If the script is a `strategy()`, the Strategy Tester shows net profit, max drawdown, Sharpe ratio and every trade.
 5. Compare with the original chart on the same symbol, timeframe and session. Check the last few values, not the first: averages need bars to settle.
 
-The full guide: [Run Pine Script outside TradingView](https://sidechair.trading/pine/docs/guide/run-pine-script-outside-tradingview?ref=gh-pine-script-outside-tradingview). Running it on your own machine instead: [Run Pine Script locally](https://sidechair.trading/pine/docs/guide/run-pine-script-locally?ref=gh-pine-script-outside-tradingview).
+The full guide: [Run Pine Script outside TradingView](https://sidechair.trading/pine/docs/guide/run-pine-script-outside-tradingview). Running it on your own machine instead: [Run Pine Script locally](https://sidechair.trading/pine/docs/guide/run-pine-script-locally).
 
 ## Your options
 
 | Option | Runs in | Reads a `.pine` file as written | Licence | Good for | Watch out for |
 |---|---|---|---|---|---|
 | TradingView | TradingView's site and apps | Yes, it is where Pine is defined | Hosted product | Community scripts to copy from; alerts | Scripts run only there |
-| [Sidechair's browser runner](https://sidechair.trading/pine?ref=gh-pine-script-outside-tradingview) | A browser tab | Most v5 and v6 indicators; v3 and v4 run too | Hosted, free to write and run, not open source | Nothing to install, no account to run, a Strategy Tester | A built-in it doesn't run returns `na` with a warning; not a library you can embed |
+| [Sidechair's browser runner](https://sidechair.trading/pine) | A browser tab | Most v5 and v6 indicators; v3 and v4 run too | Hosted, free to write and run, not open source | Nothing to install, no account to run, a Strategy Tester | A built-in it doesn't run returns `na` with a warning; not a library you can embed |
 | [PyneCore](https://github.com/PyneSys/pynecore) | Python 3.11+ | No. It runs Pine-style code written in Python; a separate PyneSys converter service turns `.pine` into Python | Apache-2.0 | Your own data, plus NumPy and pandas next to the logic | A conversion step with a daily limit on the converter |
-| [PineTS](https://github.com/LuxAlgo/PineTS) | Node.js and browsers | Yes, per its README; native v6 is marked experimental | AGPL-3.0, or a commercial licence | Running indicators inside a JavaScript app | You bring the market data; read the licence before you ship |
+| [PineTS](https://github.com/LuxAlgo/PineTS) | Node.js and browsers | Yes, per its README; native v6 is marked experimental | AGPL-3.0, or a commercial licence | Running indicators inside a JavaScript app | Data from Binance, FMP, Alpaca or your own array; read the licence before you ship |
 | Manual port to Python, for example [backtrader](https://github.com/mementum/backtrader) | Python | No, you rewrite the logic | backtrader is GPL-3.0 | Full control | You re-check every number yourself; backtrader's last push was August 2024 |
 
 The facts for PyneCore and PineTS come from their own READMEs. Sidechair's are from its own pages, and we make it, so weigh that. None of these has been run against the others here, so no speed or accuracy ranking is claimed.
@@ -127,8 +154,8 @@ That run needs price data this repo doesn't ship, so the tests use the synthetic
 ## Related
 
 - [Awesome Pine Script](https://github.com/sidechairhq/awesome-pine-script): curated links for writing, testing and running Pine, including more projects that run it outside TradingView.
-- [Pine Script to Python](https://sidechair.trading/pine/docs/guide/pine-script-to-python?ref=gh-pine-script-outside-tradingview) and [Porting from TradingView](https://sidechair.trading/pine/docs/guide/porting-from-tradingview?ref=gh-pine-script-outside-tradingview): guides on Sidechair.
+- [Pine Script to Python](https://sidechair.trading/pine/docs/guide/pine-script-to-python) and [Porting from TradingView](https://sidechair.trading/pine/docs/guide/porting-from-tradingview): guides on Sidechair.
 
-MIT licence. Maintained by [Sidechair](https://sidechair.trading/?ref=gh-pine-script-outside-tradingview). Pine Script is a trademark of TradingView, Inc. Sidechair is not affiliated with TradingView.
+MIT licence. Maintained by [Sidechair](https://sidechair.trading/). Pine Script is a trademark of TradingView, Inc. Sidechair is not affiliated with TradingView.
 
-Last updated 2026-12-29.
+Last updated 2027-01-01.
